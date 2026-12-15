@@ -1,0 +1,40 @@
+name: Verify AutoParts
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Create temporary database password
+        run: |
+          password=$(openssl rand -hex 24)
+          echo "::add-mask::$password"
+          echo "COURSE_DB_PASSWORD=$password" >> "$GITHUB_ENV"
+      - name: Build and start a clean database and API
+        run: |
+          docker compose --profile test config --quiet
+          docker compose up -d --build --wait
+          docker compose ps
+          curl -fsS http://127.0.0.1:3000/health
+          curl -fsS http://127.0.0.1:3000/analytics/categories
+      - name: Test transactions, reports and coverage
+        run: docker compose --profile test run --rm --build test
+      - name: Check repeated startup and stored data
+        run: |
+          docker compose up -d --force-recreate --wait
+          docker compose exec -T app node scripts/smoke.js
+          curl -fsS http://127.0.0.1:3000/orders/1 | grep -F '1900.00'
+      - name: Diagnostic logs
+        if: failure()
+        run: docker compose --profile test logs --tail 80
+      - name: Stop containers on this runner
+        if: always()
+        run: docker compose --profile test down

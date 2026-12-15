@@ -1,0 +1,51 @@
+x-postgres: &postgres
+  image: postgres:17-bookworm
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U store -d $$POSTGRES_DB"]
+    interval: 2s
+    timeout: 5s
+    retries: 30
+
+services:
+  db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: auto_parts_coursework
+      POSTGRES_USER: store
+      POSTGRES_PASSWORD: ${COURSE_DB_PASSWORD:?Set COURSE_DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://store:${COURSE_DB_PASSWORD}@db:5432/auto_parts_coursework?schema=norm_final
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+  db-test:
+    <<: *postgres
+    profiles: ["test"]
+    environment:
+      POSTGRES_DB: auto_parts_coursework_test
+      POSTGRES_USER: store
+      POSTGRES_PASSWORD: ${COURSE_DB_PASSWORD}
+    tmpfs:
+      - /var/lib/postgresql/data
+  test:
+    profiles: ["test"]
+    build: .
+    depends_on:
+      db-test:
+        condition: service_healthy
+    environment:
+      TEST_DATABASE_URL: postgresql://store:${COURSE_DB_PASSWORD}@db-test:5432/auto_parts_coursework_test?schema=norm_final
+    command: ["sh", "-c", "npm run db:setup:test && npm run test:coverage"]
+volumes:
+  pgdata:
