@@ -1,0 +1,76 @@
+AutoParts Store | Node v24.12.0 | Windows
+
+✔ The test database contains all eight populated models (286.4306ms)
+✔ Eight validated CHECK constraints and three query indexes exist (13.0927ms)
+✔ The filter keeps its old price and its description (28.0109ms)
+✔ Only successful payment attempts contribute to receipts (6.1286ms)
+✔ Each order has items and the correct amount paid for its status (3.4045ms)
+✔ Health endpoint uses the connected database (188.917ms)
+✔ The catalog joins descriptions, filters by category and price, sorts descending (25.2993ms)
+✔ Stock filters include and exclude zero stock (6.3305ms)
+✔ Two pages are disjoint and in SKU order (6.7417ms)
+✔ Search by text and SKU ignores case and treats wildcards literally (8.7778ms)
+✔ Invalid filters and unreadable JSON produce client errors (26.8849ms)
+✔ One transaction creates two items, calculates the payment and decrements both stocks (185.6124ms)
+✔ Past line prices survive catalog changes (30.1492ms)
+✔ Missing customer, product or order returns 404 (29.2556ms)
+✔ Invalid quantities and duplicate positions cannot create an order (12.3899ms)
+✔ Insufficient stock in the second line leaves both products unchanged (13.1858ms)
+✔ A real CHECK failure after the stock write rolls back order, items and payment (83.1275ms)
+✔ Deferred payment checks stock again and uses the historical price (35.9716ms)
+✔ Confirmation cannot oversell an unpaid order (46.7617ms)
+✔ Cancelling a pending order adds no stock (27.3981ms)
+✔ Confirmed cancellation restores stock exactly once and marks a refund (41.459ms)
+✔ Completion is final and never decrements twice (35.7856ms)
+✔ A wrong payment amount blocks confirmation (29.5005ms)
+✔ Two independent connections compete for the last unit (57.5054ms)
+✔ Concurrent cancellations produce one refund and one conflict (39.0465ms)
+✔ Archive hides a product, keeps older orders and blocks new orders (46.889ms)
+✔ FK protects history, an unused product cascades to its description (29.9706ms)
+✔ PostgreSQL enforces unique SKU, email and order/product pair (256.7141ms)
+✔ Database rejects negative stock and zero price (106.3814ms)
+✔ Sales by category include zeros and apply the revenue threshold (9.5839ms)
+✔ DENSE_RANK preserves ties within each category (4.6407ms)
+✔ Customer average uses orders, including customers with zero sales (3.4288ms)
+✔ Partial payments, overpayment and refunds do not inflate sales (60.9432ms)
+✔ Work and test use different databases (1.2699ms)
+✔ A test never falls back to the work URL (0.6459ms)
+✔ A laboratory database is rejected before connecting (0.198ms)
+✔ Neither public nor a second schema argument is allowed (0.2322ms)
+✔ The default payment is a single card payment (2.1861ms)
+✔ Money is calculated exactly (1.1983ms)
+✔ The payment must fit the database precision (0.5832ms)
+✔ Invalid IDs and quantities are rejected (0.3355ms)
+✔ Empty or excessively large orders are rejected (0.2083ms)
+✔ Only one line per product is allowed (0.1974ms)
+✔ Payment type and flag are validated (0.221ms)
+✔ Order transitions enforce final states (0.3935ms)
+✔ Pagination, sort and stock filter have strict bounds (0.512ms)
+✔ Search trims text and rejects blank terms (0.2573ms)
+ℹ tests 47
+ℹ suites 0
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2786.4441
+ℹ start of coverage report
+ℹ ------------------------------------------------------------
+ℹ file        | line % | branch % | funcs % | uncovered lines
+ℹ ------------------------------------------------------------
+ℹ src         |        |          |         |
+ℹ  services   |        |          |         |
+ℹ   orders.js | 100.00 |   100.00 |  100.00 |
+ℹ   rules.js  | 100.00 |   100.00 |  100.00 |
+ℹ ------------------------------------------------------------
+ℹ all files   | 100.00 |   100.00 |  100.00 |
+ℹ ------------------------------------------------------------
+ℹ end of coverage report
+HTTP 200 /health
+HTTP 200 /products
+HTTP 200 /products/search?q=filter
+HTTP 200 /analytics/categories
+HTTP 200 /analytics/top-products
+HTTP 200 /analytics/customers
+AutoParts verification OK
